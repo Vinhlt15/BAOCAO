@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard Báo cáo 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+:root{--navy:#1e3a5f;--mut:#64748b;--ok:#16a34a;--bad:#dc2626;--bg:#f1f5f9}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:#0f172a}
+header{background:linear-gradient(120deg,var(--navy),#2563eb);color:#fff;padding:22px 24px}
+header h1{margin:0;font-size:22px}
+header p{margin:4px 0 0;opacity:.85;font-size:13px}
+main{padding:12px 24px 20px;max-width:1400px;margin:auto}
+section{margin-top:26px}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy);border-left:5px solid #2563eb;padding-left:10px}
+h3{font-size:14px;margin:0 0 8px;color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.kpi{background:#fff;border-radius:12px;padding:14px;border-left:5px solid var(--c);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi small{color:var(--mut);font-size:12px}
+.kpi b{display:block;font-size:24px;margin:4px 0}
+.kpi span{font-size:12px;color:#334155}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+.card{background:#fff;border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cwrap{position:relative;height:300px}
+.card.full{grid-column:1/-1}
+.card ul{margin:0;padding-left:18px;font-size:14px;line-height:1.65}
+.card ul li{margin-bottom:3px}
+.good{border-top:4px solid var(--ok)}.warn{border-top:4px solid var(--bad)}
+.blue{border-top:4px solid #2563eb}.amber{border-top:4px solid #f59e0b}.teal{border-top:4px solid #0d9488}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid #e2e8f0;text-align:right}
+th{background:var(--navy);color:#fff;font-weight:600}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left}
+.badge{padding:2px 8px;border-radius:99px;font-size:12px;color:#fff}
+.ok{background:var(--ok)}.bad{background:var(--bad)}.na{background:#94a3b8}
+.insight{background:#fff;border-radius:12px;padding:14px 22px;margin-top:16px;font-size:14px;line-height:1.7}
+.note{font-size:12px;color:var(--mut);margin:24px 0 10px}
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:10}
+#modal.open{display:flex}
+#mb{background:#fff;border-radius:12px;padding:20px;min-width:300px;max-width:420px}
+#mb .r{display:flex;justify-content:space-between;gap:20px;padding:6px 0;border-bottom:1px dashed #e2e8f0;font-size:14px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Dashboard Báo cáo Vận hành & Chất lượng dịch vụ 2026</h1>
+  <p>Nguồn: DU_LIEU_BAO_CAO_2026.xlsx · So sánh 2026 với 2025 · Nhấn vào biểu đồ để xem chi tiết</p>
+</header>
+
+<main>
+
+<section>
+  <h2>I. Chỉ số tổng quan</h2>
+  <div class="kpis">
+    <div class="kpi" style="--c:#dc2626"><small>Đúng hẹn TKBT</small><b>91,25%</b><span>Mục tiêu ≥95% · 2025: 94,62%</span></div>
+    <div class="kpi" style="--c:#dc2626"><small>Tỷ lệ CLL</small><b>11,05%</b><span>Mục tiêu ≤8,5% · 2025: 11,80%</span></div>
+    <div class="kpi" style="--c:#f59e0b"><small>Số lượt PTTB</small><b>193</b><span>Mục tiêu 200 (đạt 96,5%) · 2025: 119</span></div>
+    <div class="kpi" style="--c:#0d9488"><small>Khối lượng triển khai</small><b>4.186</b><span>+62,9% so với 2025 (2.569)</span></div>
+    <div class="kpi" style="--c:#16a34a"><small>Tỷ lệ thu hồi thiết bị</small><b>71,31%</b><span>Mục tiêu ≥70% · 266/373 thiết bị</span></div>
+    <div class="kpi" style="--c:#f59e0b"><small>%CSAT 1.2</small><b>9,70%</b><span>Mục tiêu ≤5% · 2025: 21,24%</span></div>
+  </div>
+
+  <div style="margin-top:14px">
+  <table>
+    <thead><tr><th>Danh mục</th><th>Chỉ số</th><th>Mục tiêu</th><th>2025</th><th>2026</th><th>Thay đổi</th><th>Trạng thái</th></tr></thead>
+    <tbody id="kt"></tbody>
+  </table>
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="card"><h3>Khối lượng bảo trì & triển khai: 2025 vs 2026</h3><div class="cwrap"><canvas id="cKL"></canvas></div></div>
+    <div class="card"><h3>Điểm nổi bật</h3>
+      <ul>
+        <li><b>Khối lượng tăng mạnh:</b> triển khai tăng 62,9% và bảo trì tăng 39,9%; AU TB tăng 11,5%.</li>
+        <li><b>Thời gian xử lý cần cải thiện:</b> TGXL TK 35,77H (mục tiêu 20H), TGXL BT 13,13H (mục tiêu 10H).</li>
+        <li><b>CLL:</b> 11,05% vẫn cao hơn mục tiêu 8,5% nhưng đã giảm so với 2025 (11,80%).</li>
+        <li><b>CSAT 1.2:</b> giảm từ 21,24% xuống 9,70%, còn cao hơn mục tiêu 5%.</li>
+        <li><b>Điểm sáng:</b> thu hồi thiết bị 71,31% và công nợ 99,89% đạt mục tiêu.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>II. Đúng hẹn & checklist lặp</h2>
+  <div class="grid">
+    <div class="card"><h3>Tỷ lệ CLPS7N, CLL, CLL2 theo tháng (2026)</h3><div class="cwrap"><canvas id="cRate"></canvas></div></div>
+    <div class="card"><h3>Số phiếu CLL theo tháng (2026)</h3><div class="cwrap"><canvas id="cCLL"></canvas></div></div>
+    <div class="card"><h3>Lý do khách hàng chuyển hẹn (TIN/PNC tích hẹn L2) · tổng 888 phiếu</h3><div class="cwrap"><canvas id="cLy"></canvas></div></div>
+    <div class="card"><h3>Phiếu bảo trì theo số lần hẹn · tổng 10.287 phiếu</h3>
+      <ul><li>Phiếu hẹn lại (≥2 lần): <b>2.274</b>, chiếm <b>22,1%</b>.</li>
+          <li>Trong số phiếu hẹn lại, <b>72,1%</b> (~1.640 phiếu) thuộc TIN/PNC tích hẹn L2.</li>
+          <li>Phiếu thi công: 3.804 phiếu, trong đó 1.119 phiếu hẹn từ 2 lần trở lên (29,4%).</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>III. Đánh giá CSAT</h2>
+  <div class="grid">
+    <div class="card"><h3>Đánh giá HiFPT CLDV theo loại hành trình</h3><div class="cwrap"><canvas id="cHi"></canvas></div></div>
+    <div class="card"><h3>Lỗi khách hàng phản ánh (CSAT 1.2 CLDV) · 01/01 – 10/12/2026</h3><div class="cwrap"><canvas id="cCS"></canvas></div></div>
+    <div class="card"><h3>Nhóm lỗi sau giải trình</h3><div class="cwrap"><canvas id="cNhom"></canvas></div></div>
+    <div class="card">
+      <h3>Tổng quan CSAT CLDV</h3>
+      <ul><li>Gửi đánh giá HiFPT: <b>6.485</b>; số đánh giá HiFPT: <b>204</b> (3,15%).</li>
+          <li>Điểm CSAT CLDV: <b>4,44</b> trên <b>368</b> đánh giá; <b>34</b> điểm 1.2 (tỷ lệ 9,24%).</li>
+          <li>Hành trình "đăng ký và triển khai mới" có số đánh giá lớn nhất sau nhóm chưa gắn hành trình.</li></ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>IV. Bán hàng & năng lực nhân sự</h2>
+  <div class="grid">
+    <div class="card"><h3>Số lượt PTTB theo tháng (2026) · tổng 191</h3><div class="cwrap"><canvas id="cPTTB"></canvas></div></div>
+    <div class="card"><h3>Số lượt PTTB 2026 theo nhân sự · tổng 193 (<span style="color:#0d9488">■</span> nhóm TIN, <span style="color:#f59e0b">■</span> nhóm PNC)</h3><div class="cwrap"><canvas id="cStaff"></canvas></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>V. Thu hồi thiết bị</h2>
+  <div class="grid">
+    <div class="card full"><h3>Thu hồi thiết bị theo loại thiết bị · tổng 373 thiết bị cần thu hồi</h3><div class="cwrap"><canvas id="cThu"></canvas></div></div>
+  </div>
+</section>
+
+<section>
+  <h2>VI. Điểm sáng – Tối</h2>
+  <div class="grid">
+    <div class="card good"><h3>Điểm sáng</h3>
+      <ul><li>Đáp ứng khối lượng TKBT tăng mạnh: sản lượng triển khai tăng 62,9%, bảo trì tăng 39,9%.</li>
+          <li>Đây là điểm sáng về năng lực tiếp nhận và xử lý khối lượng công việc của đội kỹ thuật.</li>
+          <li>Dịch chuyển TTOL tăng từ 55% lên 86%.</li></ul></div>
+    <div class="card warn"><h3>Điểm tối</h3>
+      <ul><li><b>Chuyên môn:</b> tay nghề KTV còn nhiều hạn chế; KTV đang chạy theo CTL LVT, chưa kiểm soát các chỉ số KPIs.</li>
+          <li>Chuyển đổi đa nhiệm không có thời gian chăm khách, xử lý hỏi học.</li>
+          <li>Thâm niên dưới 1 năm chiếm 67%.</li>
+          <li><b>Phối hợp khối Dịch–Thuật:</b> chưa thực sự phối hợp ăn ý, còn máy móc.</li>
+          <li>Rời mạng tăng; phối hợp giữa DVKH và Kỹ thuật còn thiếu liền mạch.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>VII. Mục tiêu 2027</h2>
+  <div class="card">
+    <h3>Giảm checklist phát sinh (mục tiêu 8,5%)</h3>
+    <div class="grid">
+      <div class="card blue"><b>Phân loại checklist theo tác nhân ảnh hưởng</b></div>
+      <div class="card blue"><b>Phối hợp giữa khối Kinh–Dịch–Thuật</b><br>nhận thông tin đầu vào khi tiếp nhận</div>
+      <div class="card blue"><b>Xây dựng BOT chat AI</b></div>
+      <div class="card blue"><b>Cải tiến & nâng cấp mô hình vận hành, quy trình, công nghệ</b></div>
+    </div>
+    <h3 style="margin-top:14px">Quản trị nội bộ</h3>
+    <div class="grid">
+      <div class="card teal">Tăng cường CSKH chủ động, giảm CL bị động</div>
+      <div class="card teal">Nâng cao chất lượng nguồn lực, chuyên môn KTV</div>
+      <div class="card teal">Cải tiến mô hình đa nhiệm, nâng cao hiệu quả vận hành</div>
+      <div class="card teal">Ứng dụng công nghệ nâng cao hiệu quả quản trị (đang xây dựng mô phỏng giải pháp trường CLL2)</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>VIII. Định hướng 2027</h2>
+  <div class="grid">
+    <div class="card amber"><h3>01 · Chất lượng</h3><ul><li>Giảm checklist phát sinh, giảm checklist lặp</li><li>Nâng cao chất lượng dịch vụ</li></ul></div>
+    <div class="card amber"><h3>02 · Vận hành</h3><ul><li>Chuyển đổi, cải tiến mô hình vận hành triển khai & bảo trì</li><li>Nâng cao hiệu quả</li></ul></div>
+    <div class="card amber"><h3>03 · Công nghệ</h3><ul><li>Ứng dụng công nghệ, số hóa, AI mạnh mẽ vào các hoạt động công việc</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>IX. Nâng cao chất lượng dịch vụ</h2>
+  <div class="grid">
+    <div class="card"><h3>Nâng cao chất lượng phục vụ</h3>
+      <ul><li><b>Đúng hẹn (≥95%):</b> điều chỉnh rule đáp ứng đúng hẹn theo nhu cầu KHG, thêm điều kiện hoàn tất + 2H TK / 1H BT sau khi check in.</li>
+          <li><b>RT TK/BT (20H/10H):</b> linh hoạt áp dụng, chuyển đổi mô hình phân công, bổ sung nguồn lực.</li>
+          <li><b>CSAT (≥4.0):</b> thay đổi kịch bản đánh giá: KH đánh giá sau khi trải nghiệm ít nhất 24h, bổ sung tính năng đánh giá vãng lai.</li>
+          <li><b>CLL (≤8.5%):</b> nâng cấp tool công nghệ chẩn đoán, xử lý lỗi logic, đào tạo nâng cao tay nghề KTV.</li></ul></div>
+    <div class="card"><h3>Nâng cấp cải tiến CCDC</h3>
+      <ul><li>Bổ sung, cấp mới CCDC: khoan, sào, máy đo OTDR.</li>
+          <li>Cải tiến liên tục CCDC.</li>
+          <li>Hoàn thiện quy trình đặt hàng – cấp phát – quản lý CCDC.</li>
+          <li>Số hóa quản lý CCDC/BHLĐ lên hệ thống.</li>
+          <li>Thống nhất, ban hành kịch bản kiểm tra, bảo dưỡng CCDC.</li></ul></div>
+    <div class="card"><h3>Quản trị số</h3>
+      <ul><li>Xây dựng bot chat AI đánh giá và đưa giải pháp kỹ thuật cho CLL2.</li>
+          <li>Theo dõi báo cáo sức khỏe KPIs từng nhân viên theo Block Dịch–Thuật.</li></ul></div>
+    <div class="card"><h3>Giảm CLPS lỗi vật lý (FC/CÁP)</h3>
+      <ul><li>Rà soát nâng cao chất lượng FC, CAP.</li>
+          <li>Nâng cao tay nghề KTV.</li>
+          <li><b>Mục tiêu:</b> giảm 20% CL lỗi cáp, lỗi FC.</li></ul></div>
+    <div class="card"><h3>Đánh label checklist ảnh hưởng bởi sự cố</h3>
+      <ul><li>Phối hợp NOC/INF xây dựng tiêu chí dán nhãn khách hàng ảnh hưởng sự cố (Brass, Ring, Metro, POP, OLT…).</li>
+          <li><b>Mục tiêu:</b> giảm 50% CL không xử lý tự hoạt động (nguyên nhân lỗi từ hạ tầng, hệ thống).</li></ul></div>
+    <div class="card"><h3>Quản lý cải tạo hạ tầng</h3>
+      <ul><li><b>Mục tiêu:</b> hạ tầng gọn, chất lượng tốt.</li>
+          <li>Ưu tiên cải tạo tập điểm có thâm niên sử dụng ≥2 năm và có cáp thuê bao ≥4 KHG.</li>
+          <li>Số lượng dự kiến cải tạo 1K tập điểm.</li></ul></div>
+    <div class="card"><h3>CSKH chủ động</h3>
+      <ul><li>ĐT phối hợp cùng CUS tạo CL CSCĐ tập suy hao giảm xuống &lt;1%.</li>
+          <li>CSCĐ KH mất tín hiệu 2h.</li>
+          <li>Block Dịch–Thuật bọc lót để tăng tỷ lệ đúng hẹn &gt;95%.</li></ul></div>
+  </div>
+</section>
+
+<section>
+  <h2>X. Nâng cao năng lực đội ngũ</h2>
+  <div class="grid">
+    <div class="card"><h3>Giao việc & phân bổ</h3>
+      <ul><li>Giao việc theo năng lực, địa bàn và khối lượng công việc.</li>
+          <li>Quy hoạch lại địa bàn, phân lô thông minh, hướng tới 850 AU/KTV.</li>
+          <li>Phấn đấu NSLĐ ≥ 7.</li>
+          <li>Đánh giá KTV theo năng suất, chất lượng và RM.</li></ul></div>
+    <div class="card"><h3>Phát triển đội ngũ</h3>
+      <ul><li>Phát triển đội ngũ giảng viên có kinh nghiệm thực chiến, am hiểu công việc và gắn bó với KTV.</li>
+          <li>Chuẩn hóa chương trình đào tạo 90 ngày cho tân binh.</li>
+          <li>Phát triển đội ngũ KTV đa kỹ năng.</li>
+          <li>Đào tạo chuyên sâu PON, Wi-Fi, Camera và xử lý sự cố.</li></ul></div>
+    <div class="card"><h3>Quản lý & kèm cặp</h3>
+      <ul><li>Triển khai chương trình đào tạo nâng cao năng lực quản lý đội trưởng.</li>
+          <li>Kèm cặp nhân sự năng suất thấp, tay nghề yếu.</li>
+          <li>Quản trị các chỉ số sức khỏe đến từng KTV.</li></ul></div>
+    <div class="card"><h3>Trách nhiệm & bảo trì</h3>
+      <ul><li>Gắn trách nhiệm KTV với công tác giữ chân khách hàng.</li>
+          <li>Chuyển từ bảo trì bị động sang bảo trì chủ động.</li>
+          <li>Kiểm soát bảo trì lặp và chất lượng theo từng POP.</li></ul></div>
+  </div>
+</section>
+
+<p class="note">
+  Ghi chú: File gốc lưu phần chi tiết theo tháng và theo nhân sự dưới dạng hình ảnh, nên các giá trị theo tháng được đọc từ biểu đồ và bảng trong hình. CLL2 tháng 2 không có nhãn trên biểu đồ gốc nên để trống. Tổng PTTB theo tháng là 191, còn tổng theo nhân sự là 193 (lệch theo file gốc). Nhóm TIN/PNC được suy ra từ tiền tố mã nhân sự. Các chỉ tiêu PSCL, CLL, CSAT, TGXL và Last mile được coi là giới hạn trên. Chỉ số NSLĐ chưa đánh giá trạng thái do đơn vị có thể chưa khớp.
+</p>
+
+</main>
+
+<div id="modal"><div id="mb"></div></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const nf = (v, max = 2) => v.toLocaleString('vi-VN', { maximumFractionDigits: max });
+const M = ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'];
+
+/* Bảng chỉ số: [danh mục, chỉ số, mục tiêu, 2025, 2026, kiểu, chiều tốt] */
+const K = [
+ ['Nhân sự','Số lượng nhân sự làm việc',null,12,14,'n',null],
+ ['Nhân sự','Nhân sự chính thức',null,10,10,'n',null],
+ ['Nhân sự','Nhân sự nghỉ',null,4,3,'n',null],
+ ['Chất lượng','Đúng hẹn TKBT',.95,.9462,.9125,'p','hi'],
+ ['Chất lượng','TGXL TK (H)',20,31.81,35.77,'n','lo'],
+ ['Chất lượng','TGXL BT (H)',10,10.83,13.13,'n','lo'],
+ ['Chất lượng','PSCL',.09,.104,.1076,'p','lo'],
+ ['Chất lượng','CLL',.085,.118,.1105,'p','lo'],
+ ['Chất lượng','%CSAT 1.2',.05,.2124,.097,'p','lo'],
+ ['Khối lượng','Khối lượng bảo trì',null,8181,11444,'n',null],
+ ['Khối lượng','Khối lượng triển khai (TK)',null,2569,4186,'n',null],
+ ['Khối lượng','AU TB (NS CT)',null,870,970,'n',null],
+ ['Khối lượng','NSLĐ',7,.0725,.0692,'d',null],
+ ['Hiệu quả','RM',.008,.0088,.0095,'p','hi'],
+ ['Hiệu quả','Last mile',100,179,172,'n','lo'],
+ ['Hiệu quả','PTTB',200,119,193,'n','hi'],
+ ['Hiệu quả','Tỷ lệ thu hồi thiết bị RM',.7,null,.7131,'p','hi'],
+ ['Hiệu quả','Công nợ',.998,null,.9989,'p','hi']
+];
+const fv = (v, t) => v == null ? '—' : t === 'p' ? nf(v * 100) + '%' : t === 'd' ? nf(v, 4) : nf(v);
+$('kt').innerHTML = K.map(([cat, n, t, a, b, ty, dir]) => {
+  const ch = (a == null || a === 0) ? null : (b - a) / a * 100;
+  const chs = ch == null ? '—' : (ch > 0 ? '+' : '') + nf(ch, 1) + '%';
+  let st = '<span class="badge na">—</span>';
+  if (t != null && dir && b != null) {
+    const ok = dir === 'hi' ? b >= t : b <= t;
+    st = `<span class="badge ${ok ? 'ok' : 'bad'}">${ok ? 'Đạt' : 'Chưa đạt'}</span>`;
+  }
+  return `<tr><td>${cat}</td><td>${n}</td><td>${fv(t, ty)}</td><td>${fv(a, ty)}</td><td>${fv(b, ty)}</td><td>${chs}</td><td>${st}</td></tr>`;
+}).join('');
+
+/* Dữ liệu theo tháng 2026 */
+const MON = {
+ pttb: [25,11,13,19,15,12,17,10,16,20,26,7],
+ cllN: [null,null,null,74,96,107,125,107,120,125,114,36],
+ clps: [4.74,3.11,3.23,3.41,3.82,4.22,3.70,2.80,3.75,4.86,2.87,4.41],
+ cll:  [13.86,13.04,12.68,9.34,11.46,11.57,13.60,10.35,12.86,12.15,12.11,10.59],
+ cll2: [1.30,null,0.65,1.26,1.79,1.30,1.09,1.64,1.71,1.46,1.40,1.18]
+};
+/* Nhân sự: [tên, nhóm, tổng PTTB 2026] */
+const STAFF = [
+ ['QTI.PNC.NinhNV1','PNC',16],['QTI.TIN.HungNH10','TIN',16],['QTI.TIN.HuyND11','TIN',7],
+ ['QTI.TIN.KietNA','TIN',19],['QTI.Tin.NhatLV1','TIN',14],['QTI.PNC.THUONGLC','PNC',7],
+ ['TIN.Binhnt8','TIN',52],['TIN.Hoanq','TIN',32],['TIN.QuyLD','TIN',12],
+ ['QTI.TIN.TRUONGNTN1','TIN',4],['QTI.Tin.SieuTM','TIN',4],['QTI.Tin.Cuongpk2','TIN',0],
+ ['QTI.Tin.Quanglc','TIN',0],['QTI.PNC.anhlqm','PNC',2],['QTI.PNC.QUANPN1','PNC',6],['QTI.PNC.HoangNH7','PNC',2]
+].sort((x, y) => y[2] - x[2]);
+
+/* Cấu hình chung */
+Chart.register(ChartDataLabels);
+Chart.defaults.font.family = 'system-ui,"Segoe UI",Roboto,sans-serif';
+const TIP = {label: c => {
+  const p = c.parsed, v = typeof p === 'number' ? p : (p.y ?? p.x);
+  if (c.chart.config.type === 'doughnut') {
+    const tot = c.dataset.data.reduce((a, b) => a + (b || 0), 0);
+    return ` ${c.label}: ${nf(v)} (${nf(v / tot * 100, 1)}%)`;
+  }
+  return ` ${c.dataset.label}: ${nf(v)}${c.dataset.unit || ''}`;
+}};
+const G = {
+  responsive: true, maintainAspectRatio: false,
+  layout: {padding: {top: 20, right: 34}},
+  plugins: {
+    legend: {position: 'bottom', labels: {boxWidth: 12}},
+    tooltip: {callbacks: TIP},
+    datalabels: {
+      anchor: 'end', align: 'end', color: '#0f172a', font: {weight: '600', size: 11},
+      display: c => { const v = c.dataset.data[c.dataIndex]; return v != null && v !== 0; },
+      formatter: (v, c) => nf(v) + (c.dataset.unit || '')
+    }
+  },
+  onClick: (e, els, ch) => { if (els.length) drill(ch, els[0].index); }
+};
+
+/* Nhấn vào biểu đồ: hiển thị chi tiết */
+function drill(ch, i) {
+  const ds = ch.data.datasets, isD = ch.config.type === 'doughnut';
+  let h = `<h3 style="margin:0 0 10px;color:#1e3a5f">${ch.data.labels[i]}</h3>`;
+  ds.forEach(d => { const v = d.data[i]; if (v != null) h += `<div class="r"><span>${d.label}</span><b>${nf(v)}${d.unit || ''}</b></div>`; });
+  if (isD) { const tot = ds[0].data.reduce((a, b) => a + (b || 0), 0); h += `<div class="r"><span>Tỷ trọng</span><b>${nf(ds[0].data[i] / tot * 100, 1)}%</b></div>`; }
+  $('mb').innerHTML = h; $('modal').classList.add('open');
+}
+$('modal').onclick = e => { if (e.target.id === 'modal') $('modal').classList.remove('open'); };
+
+/* Biểu đồ */
+const noLbl = {datalabels: {display: false}};
+new Chart($('cKL'), {type: 'bar', data: {labels: ['Bảo trì', 'Triển khai (TK)'], datasets: [
+  {label: '2025', data: [8181, 2569], backgroundColor: '#94a3b8'},
+  {label: '2026', data: [11444, 4186], backgroundColor: '#0d9488'}]}, options: {...G}});
+
+new Chart($('cRate'), {type: 'line', data: {labels: M, datasets: [
+  {label: 'CLPS7N bảo trì', data: MON.clps, borderColor: '#1e3a5f', unit: '%', tension: .3},
+  {label: 'CLL', data: MON.cll, borderColor: '#f97316', unit: '%', tension: .3},
+  {label: 'CLL2', data: MON.cll2, borderColor: '#e11d48', unit: '%', tension: .3, spanGaps: true},
+  {label: 'Mục tiêu CLL (8,5%)', data: Array(12).fill(8.5), borderColor: '#16a34a', borderDash: [6, 4], pointRadius: 0, unit: '%'}]},
+  options: {...G, plugins: {...G.plugins, ...noLbl}, scales: {y: {ticks: {callback: v => v + '%'}}}}});
+
+new Chart($('cCLL'), {type: 'bar', data: {labels: M, datasets: [{label: 'Số phiếu CLL', data: MON.cllN, backgroundColor: '#f97316'}]}, options: {...G}});
+
+new Chart($('cLy'), {type: 'doughnut', data: {labels: ['Từ phía KH','Chưa xử lý kịp','Do thời tiết','Liên quan đối tác thứ 3','Khác (hạ tầng, không xác định)'],
+  datasets: [{label: 'Số phiếu', data: [629,145,84,18,12], backgroundColor: ['#c084fc','#e879f9','#fde047','#2563eb','#cbd5e1']}]},
+  options: {...G, cutout: '50%', plugins: {...G.plugins, datalabels: {
+    color: '#0f172a', font: {weight: '600', size: 11},
+    display: c => c.dataset.data[c.dataIndex] / c.dataset.data.reduce((a, b) => a + b, 0) >= .04,
+    formatter: (v, c) => nf(v) + ' (' + nf(v / c.dataset.data.reduce((a, b) => a + b, 0) * 100, 1) + '%)'}}}});
+
+new Chart($('cHi'), {type: 'bar', data: {labels: ['(Trống)','Đăng ký & triển khai mới','Yêu cầu hỗ trợ & bảo trì','Nâng cấp dịch vụ','Nâng cấp WiFi 6'], datasets: [
+  {label: 'Số phiếu đánh giá', data: [3199,2515,445,296,30], backgroundColor: '#fdba74', yAxisID: 'y'},
+  {type: 'line', label: '% đánh giá CLDV', data: [1.44,5.29,1.80,5.07,6.67], unit: '%', borderColor: '#dc2626', tension: .3, yAxisID: 'y1',
+   datalabels: {align: 'top', anchor: 'end', color: '#b91c1c', formatter: v => nf(v) + '%'}}]},
+  options: {...G, scales: {y1: {position: 'right', grid: {drawOnChartArea: false}, ticks: {callback: v => v + '%'}}}}});
+
+new Chart($('cCS'), {type: 'bar', data: {labels: ['Đường truyền chập chờn','Không truy cập được Internet','Chất lượng truyền hình','Chất lượng thiết bị','Vấn đề khác'],
+  datasets: [{label: 'Số lượt phản ánh', data: [21,9,6,4,2], backgroundColor: '#f87171', unit: ' lượt'}]},
+  options: {...G, indexAxis: 'y', plugins: {...G.plugins, legend: {display: false}}}});
+
+new Chart($('cNhom'), {type: 'bar', data: {labels: ['Lỗi nhân viên khác / vấn đề khác','Kỹ năng, nghiệp vụ','Thiết bị','Sự cố, hạ tầng','Chính sách, thủ tục, giá cước','Đánh giá nhầm','Khác','Chất lượng đường truyền','Thời gian phục vụ'],
+  datasets: [{label: 'Số phiếu', data: [9,7,4,3,2,2,2,1,1], backgroundColor: '#ef4444', unit: ' phiếu'}]},
+  options: {...G, indexAxis: 'y', plugins: {...G.plugins, legend: {display: false}}}});
+
+new Chart($('cPTTB'), {type: 'bar', data: {labels: M, datasets: [{label: 'Số lượt PTTB', data: MON.pttb, backgroundColor: '#0d9488'}]}, options: {...G}});
+
+new Chart($('cStaff'), {type: 'bar', data: {labels: STAFF.map(s => s[0]), datasets: [{label: 'Số lượt PTTB 2026', data: STAFF.map(s => s[2]),
+  backgroundColor: STAFF.map(s => s[1] === 'TIN' ? '#0d9488' : '#f59e0b')}]},
+  options: {...G, indexAxis: 'y', plugins: {...G.plugins, legend: {display: false}}}});
+
+new Chart($('cThu'), {type: 'bar', data: {labels: ['Modem','Vật tư FPT Play box','FPT Camera','Vật tư IPTV','Converter'], datasets: [
+  {label: 'Đã thu hồi', data: [158,68,23,17,0], backgroundColor: '#22c55e', datalabels: {anchor: 'center', align: 'center', color: '#fff'}},
+  {label: 'Chưa thu hồi', data: [31,26,26,11,1], backgroundColor: '#fb923c', datalabels: {anchor: 'center', align: 'center', color: '#fff'}},
+  {label: 'Thu hồi không thành công', data: [3,4,3,2,0], backgroundColor: '#be123c', datalabels: {anchor: 'center', align: 'center', color: '#fff'}}]},
+  options: {...G, scales: {x: {stacked: true}, y: {stacked: true}}}});
+</script>
+</body>
+</html>
