@@ -699,7 +699,7 @@ function buildDtf(){
   document.getElementById('copy-btn').addEventListener('click',copyDetail);
   checksLocal(document.getElementById('dtbay'),BAYS,DT.bayEx,function(v){return v+' · QL '+dname(LEADER[v]);},function(){ nvOptions(); refreshDetail(); });
   var devNhom={}; RAW.forEach(function(r){ devNhom[r.thiet_bi]=r.nhom_thiet_bi; });
-  DT.devEx=new Set(devs.filter(function(d){return /Phụ kiện/.test(devNhom[d]||'');}));
+  DT.devEx=new Set(devs.filter(function(d){return /Phụ kiện/.test(devNhom[d]||'')||/^(nguon|remote|than\b|hdmi)/i.test(d);}));
   checksLocal(document.getElementById('dtdev'),devs,DT.devEx,function(v){return v;},refreshDetail);
   nvOptions();
 }
