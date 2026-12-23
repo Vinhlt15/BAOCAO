@@ -126,11 +126,20 @@
 .rp td.stt{font-size:13px}
 .rp .scroll{max-height:240px}
 .rp .scroll2{max-height:800px}
+.rp .hdr{position:sticky;top:0;z-index:20;background:#ffffff;margin:-24px -28px 18px;padding:16px 28px 14px;border-bottom:3px solid #1f3b57;box-shadow:0 6px 16px rgba(15,23,42,.12)}
+.rp .hdr h1{font-size:28px;letter-spacing:.3px;color:#1f3b57}
+.rp .hdr .sub{margin-top:4px;color:#475569;font-size:14px}
+.rp .hdr .nav{position:static;background:none;border:none;padding:10px 0 0;margin:0;gap:8px}
+.rp .hdr .nav button{font-size:13px;padding:7px 14px}
+.rp .panel{box-shadow:0 1px 3px rgba(15,23,42,.06)}
+.rp section{margin-top:8px}
 </style>
 <div class="rp" data-source="records" id="rp-root">
-  <h1>Báo cáo thu hồi thiết bị</h1>
-  <div class="sub" id="rp-scope">Đang tải dữ liệu...</div>
-  <div class="nav" id="nav"></div>
+  <div class="hdr" id="hdr">
+    <h1>Báo cáo thu hồi thiết bị</h1>
+    <div class="sub" id="rp-scope">Đang tải dữ liệu...</div>
+    <div class="nav" id="nav"></div>
+  </div>
   <div class="panel">
     <fieldset><legend>Loại báo cáo</legend><div id="f-loai"></div></fieldset>
     <fieldset><legend>Cách đếm</legend><div id="f-mode"></div></fieldset>
@@ -665,7 +674,7 @@ function buildNav(){
   [].forEach.call(el.querySelectorAll('button'),function(b){
     b.addEventListener('click',function(){
       var s=document.getElementById(b.getAttribute('data-t')); if(!s) return;
-      var hd=s.querySelector('h2')||s, bar=document.getElementById('nav');
+      var hd=s.querySelector('h2')||s, bar=document.getElementById('hdr');
       var off=(bar?bar.getBoundingClientRect().bottom:0)+8;
       window.scrollTo({top:hd.getBoundingClientRect().top+window.pageYOffset-off,behavior:'smooth'});
     });
