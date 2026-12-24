@@ -178,12 +178,15 @@
 #r1 tr.bsum td,#r2 tr.bsum td{border-bottom:3px solid #1f3b57;background:#e6f0fb;font-weight:400}
 #r1 td.l,#r2 td.l{border-right:1px solid #dbe3ec}
 #prog{overflow-x:auto}
-#prog table{min-width:1040px}
+#prog table{min-width:1240px}
 #prog th{position:static}
-#prog th.d3{padding:4px 3px;font-weight:400;font-size:11.5px}
-#prog td{padding:4px 5px;font-size:12.5px}
+#prog th.d3{padding:4px 2px;font-weight:400;font-size:11px}
+#prog td{padding:4px 4px;font-size:12.5px}
 #prog .ds{border-left:2px solid #94a3b8}
 #prog td.z{color:#94a3b8}
+#prog th.hg{background:#15803d;color:#fff}
+#prog th.hy{background:#facc15;color:#0f172a}
+#prog th.hr{background:#b91c1c;color:#fff}
 #prog tr.grp td,#prog tr.tot td{border-top:3px solid #1f3b57}
 #prog tr.bsum td{background:#e6f0fb}
 .rp td:not(.l):not(.stt){text-align:center}
@@ -565,20 +568,21 @@ function renderProg(){
   var mon=(S.rTo||last).slice(0,7), monTxt=mon.slice(5,7)+'/'+mon.slice(0,4);
   note.textContent='Đã thu hồi gồm Đã nhập kho và Đã TH - Chưa nhập kho. 6 ngày gần nhất tính đến ngày thu hồi mới nhất trong dữ liệu: '+dmy(last)+'.';
   function cells(ok){
-    var rr=rec.filter(ok), cr=cur.filter(ok), h='';
-    days.forEach(function(d){
-      PCAT.forEach(function(c,j){
-        var n=cnt(rr.filter(function(r){return r.ngay_thu_hoi===d[0]&&r.nhom_thiet_bi===c[1];}));
-        h+='<td class="num'+(j?'':' ds')+(n?'':' z')+'">'+fmt(n)+'</td>';
-      });
-    });
-    return h+'<td class="num ds">'+fmt(cnt(rr.filter(function(r){return r.ngay_thu_hoi.slice(0,7)===mon;})))+'</td>'+
-      nc(cnt(stRows(cr,CHUA)))+nc(cnt(stRows(cr,KTC)));
+    var rr=rec.filter(ok), cr=cur.filter(ok);
+    /* Mỗi nhóm cột tách thành Modem, Box, Cam */
+    function trio(rows){
+      return PCAT.map(function(c,j){
+        var n=cnt(rows.filter(function(r){return r.nhom_thiet_bi===c[1];}));
+        return '<td class="num'+(j?'':' ds')+(n?'':' z')+'">'+fmt(n)+'</td>';
+      }).join('');
+    }
+    return days.map(function(d){return trio(rr.filter(function(r){return r.ngay_thu_hoi===d[0];}));}).join('')+
+      trio(rr.filter(function(r){return r.ngay_thu_hoi.slice(0,7)===mon;}))+trio(stRows(cr,CHUA))+trio(stRows(cr,KTC));
   }
   var h='<table><tr><th rowspan="2">STT</th><th class="l" rowspan="2">Quản lý</th><th class="l" rowspan="2">Nhân viên</th>'+
     days.map(function(d){return '<th class="ds" colspan="3">'+d[1]+' '+dmy(d[0]).slice(0,5)+'</th>';}).join('')+
-    '<th class="ds" rowspan="2">Tổng đã thu hồi lũy kế<br><small>tháng '+monTxt+'</small></th><th rowspan="2">Chưa thu hồi</th><th rowspan="2">Thu hồi không thành công</th></tr><tr>'+
-    days.map(function(){return PCAT.map(function(c,j){return '<th class="d3'+(j?'':' ds')+'">'+c[0]+'</th>';}).join('');}).join('')+'</tr>';
+    '<th class="ds hg" colspan="3">Tổng đã thu hồi lũy kế<br><small>tháng '+monTxt+'</small></th><th class="ds hy" colspan="3">Chưa thu hồi</th><th class="ds hr" colspan="3">Thu hồi không thành công</th></tr><tr>'+
+    days.map(function(){return '';}).concat([' hg',' hy',' hr']).map(function(k){return PCAT.map(function(c,j){return '<th class="d3'+(j?'':' ds')+k+'">'+c[0]+'</th>';}).join('');}).join('')+'</tr>';
   var emps=uniq(cur.concat(rec).map(function(r){return r.nhan_vien;})).sort(), stt=0;
   BAYS.forEach(function(g){
     var L=emps.filter(function(e){return bayOf[e]===g;});
