@@ -177,6 +177,15 @@
 #r1 tr.grp td,#r2 tr.grp td{border-top:3px solid #1f3b57}
 #r1 tr.bsum td,#r2 tr.bsum td{border-bottom:3px solid #1f3b57;background:#e6f0fb;font-weight:400}
 #r1 td.l,#r2 td.l{border-right:1px solid #dbe3ec}
+#prog{overflow-x:auto}
+#prog table{min-width:1040px}
+#prog th{position:static}
+#prog th.d3{padding:4px 3px;font-weight:400;font-size:11.5px}
+#prog td{padding:4px 5px;font-size:12.5px}
+#prog .ds{border-left:2px solid #94a3b8}
+#prog td.z{color:#94a3b8}
+#prog tr.grp td,#prog tr.tot td{border-top:3px solid #1f3b57}
+#prog tr.bsum td{background:#e6f0fb}
 .rp td:not(.l):not(.stt){text-align:center}
 .rp td{border-right:1px solid #e2e8f0;border-bottom:1px solid #cbd5e1}
 .rp th{border-right:1px solid #2d5378}
@@ -217,6 +226,7 @@
   <section id="sec-r2"><h2>Báo cáo thu hồi KHG thanh lý</h2><div class="wrap" id="r2"></div></section>
   <section id="sec-ds"><h2>Tình trạng thiết bị theo bầy</h2><div class="wrap" id="ds"></div></section>
   <section id="sec-dev"><h2>Chi tiết theo thiết bị</h2><div class="panel" id="dvf" style="margin-top:0"></div><div class="wrap" id="dev"></div></section>
+  <section id="sec-prog"><h2>Tiến độ thu theo ngày</h2><div class="panel" id="pgf" style="margin-top:0"></div><div class="muted" id="pgnote" style="margin:10px 0 8px"></div><div class="wrap" id="prog"></div></section>
   <section id="sec-detail"><h2>Chi tiết thu hồi</h2><div class="panel" id="dtf" style="margin-top:0"></div><div class="wrap" id="dtsum" style="max-width:640px;margin:12px 0"></div><div class="wrap scroll2" id="detail"></div></section>
 
 </div>
@@ -243,7 +253,7 @@ var SORTABLE=['assign','status','nvcat','week','groups','r1','r2','ds','dev','de
 var SEL='#assign,#status,#nvcat,#week,#groups,#r1,#r2,#ds,#dev,#detail';
 var X={bay:new Set(),emp:new Set(),rec:new Set(),nhom:new Set(),dev:new Set(),st:new Set(),ds:new Set(),kg:new Set()};
 var S={loai:'all',mode:'tb',cFrom:'',cTo:'',rFrom:'',rTo:'',month:'12'};
-var DT={nv:'',st:'Chưa thu hồi',devEx:new Set(),bayEx:new Set()}, DV={nhom:'',dev:''};
+var DT={nv:'',st:'Chưa thu hồi',devEx:new Set(),bayEx:new Set()}, DV={nhom:'',dev:''}, PG={nv:'',devEx:new Set(),bayEx:new Set()};
 var RAW=null, bayOf={}, LAST=[], SORT={};
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -529,6 +539,76 @@ function renderDetail(rows){
   var c=document.getElementById('dtc'); if(c) c.textContent='Hiển thị '+fmt(f.length)+' / '+fmt(rows.length)+' dòng';
 }
 
+/* ---------- Tiến độ thu theo ngày ---------- */
+var PCAT=[['Modem','Modem / Internet Hub'],['Box','TV Box / Đầu thu'],['Cam','Camera FPT']];
+function progPick(rows){
+  return rows.filter(function(r){
+    return (!PG.nv||r.nhan_vien===PG.nv)&&!PG.devEx.has(r.thiet_bi)&&!PG.bayEx.has(r.bay)&&
+      PCAT.some(function(c){return c[1]===r.nhom_thiet_bi;});
+  });
+}
+function renderProg(){
+  /* Cột ngày và lũy kế bỏ qua mốc "Từ ngày thu hồi", để đầu tháng vẫn đủ 6 ngày */
+  var from=S.rFrom; S.rFrom='';
+  var rec=progPick(recRows(rowsFor(S.loai))).filter(function(r){return r.ngay_thu_hoi;});
+  S.rFrom=from;
+  var cur=progPick(rowsFor(S.loai));
+  var last=RAW.filter(function(r){return REC_ST[r.tinh_trang_thu_hoi]&&r.ngay_thu_hoi&&(!S.rTo||r.ngay_thu_hoi<=S.rTo);})
+    .map(function(r){return r.ngay_thu_hoi;}).sort().pop();
+  var box=document.getElementById('prog'), note=document.getElementById('pgnote');
+  if(!last){ box.innerHTML=''; note.textContent='Chưa có dữ liệu thu hồi.'; return; }
+  var p=last.split('-').map(Number), days=[], wd=['CN','T2','T3','T4','T5','T6','T7'];
+  for(var i=5;i>=0;i--){
+    var d=new Date(Date.UTC(p[0],p[1]-1,p[2]-i));
+    days.push([d.toISOString().slice(0,10),wd[d.getUTCDay()]]);
+  }
+  var mon=(S.rTo||last).slice(0,7), monTxt=mon.slice(5,7)+'/'+mon.slice(0,4);
+  note.textContent='Đã thu hồi gồm Đã nhập kho và Đã TH - Chưa nhập kho. 6 ngày gần nhất tính đến ngày thu hồi mới nhất trong dữ liệu: '+dmy(last)+'.';
+  function cells(ok){
+    var rr=rec.filter(ok), cr=cur.filter(ok), h='';
+    days.forEach(function(d){
+      PCAT.forEach(function(c,j){
+        var n=cnt(rr.filter(function(r){return r.ngay_thu_hoi===d[0]&&r.nhom_thiet_bi===c[1];}));
+        h+='<td class="num'+(j?'':' ds')+(n?'':' z')+'">'+fmt(n)+'</td>';
+      });
+    });
+    return h+'<td class="num ds">'+fmt(cnt(rr.filter(function(r){return r.ngay_thu_hoi.slice(0,7)===mon;})))+'</td>'+
+      nc(cnt(stRows(cr,CHUA)))+nc(cnt(stRows(cr,KTC)));
+  }
+  var h='<table><tr><th rowspan="2">STT</th><th class="l" rowspan="2">Quản lý</th><th class="l" rowspan="2">Nhân viên</th>'+
+    days.map(function(d){return '<th class="ds" colspan="3">'+d[1]+' '+dmy(d[0]).slice(0,5)+'</th>';}).join('')+
+    '<th class="ds" rowspan="2">Tổng đã thu hồi lũy kế<br><small>tháng '+monTxt+'</small></th><th rowspan="2">Chưa thu hồi</th><th rowspan="2">Thu hồi không thành công</th></tr><tr>'+
+    days.map(function(){return PCAT.map(function(c,j){return '<th class="d3'+(j?'':' ds')+'">'+c[0]+'</th>';}).join('');}).join('')+'</tr>';
+  var emps=uniq(cur.concat(rec).map(function(r){return r.nhan_vien;})).sort(), stt=0;
+  BAYS.forEach(function(g){
+    var L=emps.filter(function(e){return bayOf[e]===g;});
+    L.forEach(function(e,i){
+      h+='<tr'+(i?'':' class="grp"')+'><td class="stt">'+(++stt)+'</td>'+(i?'':'<td class="l" rowspan="'+(L.length+1)+'">'+esc(dname(LEADER[g]))+'</td>')+
+        '<td class="l">'+esc(e)+'</td>'+cells(function(r){return r.nhan_vien===e;})+'</tr>';
+    });
+    if(L.length) h+='<tr class="sub bsum"><td class="stt"></td><td class="l">Thu hồi bầy</td>'+cells(function(r){return r.bay===g;})+'</tr>';
+  });
+  h+='<tr class="tot"><td class="stt"></td><td class="l" colspan="2">Tổng</td>'+cells(function(){return true;})+'</tr></table>';
+  box.innerHTML=h;
+}
+function progNv(){
+  var sel=document.getElementById('pgnv');
+  var allowed=uniq(RAW.filter(function(r){return !PG.bayEx.has(r.bay);}).map(function(r){return r.nhan_vien;})).sort();
+  if(allowed.indexOf(PG.nv)<0) PG.nv='';
+  sel.innerHTML='<option value="">Tất cả</option>'+allowed.map(function(o){return '<option value="'+esc(o)+'"'+(PG.nv===o?' selected':'')+'>'+esc(o)+'</option>';}).join('');
+}
+function buildPgf(){
+  document.getElementById('pgf').innerHTML='<fieldset><legend>Bầy (quản lý) — tích 1 hoặc nhiều</legend><div id="pgbay"></div></fieldset>'+
+    '<div><label>Nhân viên <select id="pgnv"></select></label></div>'+
+    '<fieldset><legend>Thiết bị thu hồi (tích 1 hoặc nhiều)</legend><div id="pgdev" class="scroll"></div></fieldset>';
+  var devs=uniq(RAW.map(function(r){return r.thiet_bi;})).sort();
+  PG.devEx=new Set(DT.devEx);  /* mặc định giống mục Chi tiết thu hồi */
+  checksLocal(document.getElementById('pgbay'),BAYS,PG.bayEx,function(v){return v+' · QL '+dname(LEADER[v]);},function(){ progNv(); renderProg(); });
+  checksLocal(document.getElementById('pgdev'),devs,PG.devEx,function(v){return v;},renderProg);
+  document.getElementById('pgnv').addEventListener('change',function(e){ PG.nv=e.target.value; renderProg(); });
+  progNv();
+}
+
 /* ---------- STT, sắp xếp ---------- */
 function bodyRows(t){return [].slice.call(t.rows).filter(function(r){return !r.querySelector('th');});}
 function fixedRow(r){return /(^|\s)(tot|sub)(\s|$)/.test(r.className||'');}
@@ -622,7 +702,7 @@ function defaultNameSort(id,t){
 }
 function decorate(){
   [].forEach.call(document.querySelectorAll('#rp-root table'),function(t){
-    if(t.closest('#detail')||t.closest('#dtsum')) return;
+    if(t.closest('#detail')||t.closest('#dtsum')||t.closest('#prog')) return;
     addStt(t);
   });
   SORTABLE.forEach(function(id){
@@ -659,6 +739,7 @@ function render(){
   document.getElementById('ds').innerHTML=dsHtml(all);
   document.getElementById('dev').innerHTML=devHtml(all);
   renderDetail(all);
+  renderProg();
   decorate();
   document.getElementById('rp-scope').textContent=(S.mode==='hd'?'Đếm theo số hợp đồng':'Đếm theo số thiết bị')+' · '+fmt(all.length)+' phiếu theo bộ lọc · phiếu tạo '+createdRange();
 }
@@ -760,12 +841,12 @@ function buildDvf(){
     s.addEventListener('change',function(){ DV[s.dataset.k]=s.value; render(); });
   });
 }
-var NAV=[['sec-cards','Tỷ lệ nhập kho','#2d6a4f'],['sec-groups','Tổng hợp theo bầy','#0369a1'],['sec-r2','Báo cáo thu hồi KHG thanh lý','#b91c1c'],['sec-detail','Chi tiết thu hồi','#9d174d'],['sec-cmp','So sánh các bầy','#334155'],['sec-assign','Khu vực · Bầy · Nhân viên','#334155'],['sec-status','Tình trạng theo nhân viên','#334155'],['sec-nvcat','Nhân sự & quản lý bầy','#334155'],['sec-week','Tiến độ tuần','#334155'],['sec-r1','Báo cáo thu hồi đổi thiết bị tại nhà','#334155'],['sec-ds','Tình trạng thiết bị','#334155'],['sec-dev','Chi tiết theo thiết bị','#334155']];
+var NAV=[['sec-cards','Tỷ lệ nhập kho','#2d6a4f'],['sec-groups','Tổng hợp theo bầy','#0369a1'],['sec-r2','Báo cáo thu hồi KHG thanh lý','#b91c1c'],['sec-detail','Chi tiết thu hồi','#9d174d'],['sec-prog','Tiến độ thu theo ngày','#b45309'],['sec-cmp','So sánh các bầy','#334155'],['sec-assign','Khu vực · Bầy · Nhân viên','#334155'],['sec-status','Tình trạng theo nhân viên','#334155'],['sec-nvcat','Nhân sự & quản lý bầy','#334155'],['sec-week','Tiến độ tuần','#334155'],['sec-r1','Báo cáo thu hồi đổi thiết bị tại nhà','#334155'],['sec-ds','Tình trạng thiết bị','#334155'],['sec-dev','Chi tiết theo thiết bị','#334155']];
 var SHOWN={};
 function buildNav(){
   var el=document.getElementById('nav');
   el.innerHTML=NAV.map(function(n,i){
-    return (i===4?'<span class="brk"></span>':'')+'<span class="ni"><button type="button" data-t="'+n[0]+'" style="background:'+n[2]+'">'+(i+1)+'. '+esc(n[1])+'</button></span>';
+    return (i===5?'<span class="brk"></span>':'')+'<span class="ni"><button type="button" data-t="'+n[0]+'" style="background:'+n[2]+'">'+(i+1)+'. '+esc(n[1])+'</button></span>';
   }).join('');
   [].forEach.call(el.querySelectorAll('button'),function(b){
     b.addEventListener('click',function(){
@@ -819,6 +900,7 @@ function init(){
   document.getElementById('c-from').value=S.cFrom; document.getElementById('c-to').value=S.cTo;
   document.getElementById('r-from').value=S.rFrom; document.getElementById('r-to').value=S.rTo;
   buildDtf();
+  buildPgf();
   buildDvf();
   buildNav();
 }
