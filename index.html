@@ -20,34 +20,39 @@
             display: flex;
             align-items: center;
             background: #2c3e50;
-            padding: 10px 20px 0;
+            padding: 8px 12px 0;
             height: 45px;
             flex: 0 0 45px;
             box-sizing: border-box;
             justify-content: space-between;
+            gap: 10px;
             position: relative;
             z-index: 10;
         }
         .tabs-left {
             display: flex;
+            flex: 1 1 auto;
+            min-width: 0;
             overflow-x: auto;
             scrollbar-width: none;
+            -webkit-overflow-scrolling: touch;
         }
         .tabs-left::-webkit-scrollbar {
             display: none;
         }
         .tab-button {
             background: #34495e;
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 8px 18px;
+            padding: 7px 14px;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 13px;
             margin-right: 5px;
             border-top-left-radius: 6px;
             border-top-right-radius: 6px;
             transition: 0.2s;
             white-space: nowrap;
+            flex-shrink: 0;
         }
         .tab-button:hover {
             background: #3b5998;
@@ -58,7 +63,7 @@
             font-weight: bold;
         }
         .marquee-right {
-            width: 320px;
+            width: 300px;
             flex-shrink: 0;
             overflow: hidden;
             white-space: nowrap;
@@ -82,13 +87,34 @@
             flex: 1 1 auto;
             width: 100%;
             min-height: 0;
-            background: white;
+            background: #ffffff;
         }
         iframe {
             width: 100%;
             height: 100%;
             border: none;
             display: block;
+        }
+
+        /* Tối ưu riêng cho điện thoại */
+        @media (max-width: 768px) {
+            .tab-container {
+                padding: 6px 8px 0;
+                height: 42px;
+                flex: 0 0 42px;
+                gap: 6px;
+            }
+            .tab-button {
+                padding: 6px 10px;
+                font-size: 12px;
+                margin-right: 4px;
+            }
+            .marquee-right {
+                width: 110px;
+            }
+            .marquee-text {
+                font-size: 11px;
+            }
         }
     </style>
 </head>
